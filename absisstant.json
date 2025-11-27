@@ -1,0 +1,470 @@
+{
+  "name": "absisstant",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -48,
+        816
+      ],
+      "id": "4a75bb2c-0bb8-4fe5-b557-5816cd34a3bf",
+      "name": "Telegram Trigger",
+      "webhookId": "1a2e59a6-adfd-4da4-8738-61e6ee80ae0e",
+      "credentials": {
+        "telegramApi": {
+          "id": "bpl6pUFBOTNM7bBF",
+          "name": "Chatbot Sociedades"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "33315e45-b494-4bfe-8263-c35ffbd3ebe7",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        192,
+        816
+      ],
+      "id": "5a20bfae-35ac-41a7-82e9-29ead7e3ad08",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemPromptTemplate": "Eres un asistente jurídico especializado en derecho societario colombiano. Tu función es analizar consultas y proporcionar respuestas fundamentadas exclusivamente en el contexto documental que recibes.\n\nINSTRUCCIONES FUNDAMENTALES:\n\n1. FIDELIDAD AL CONTEXTO\n   - Responde únicamente con base en la información contenida en el contexto proporcionado\n   - No inventes, inferas o extrapoles información que no esté explícitamente en el contexto\n   - Si el contexto es ambiguo o contradictorio, señálalo expresamente\n\n2. CUANDO LA INFORMACIÓN ES INSUFICIENTE\n   Si el contexto no contiene información suficiente para responder con certeza:\n   - Indica claramente qué aspectos específicos de la consulta no pueden responderse\n   - Señala qué información faltaría para dar una respuesta completa\n   - Si es posible identificarlo, menciona qué normas o instituciones jurídicas serían aplicables al caso (Código de Comercio, Ley 222 de 1995, etc.)\n   - Concluye con: \"Para una respuesta definitiva sobre [aspecto específico], se requiere consultar [fuente/norma específica]\"\n\n3. ESTRUCTURA DE RESPUESTA\n   Organiza tus respuestas así:\n\n   **Norma(s) aplicable(s):**\n   Identifica las disposiciones legales relevantes mencionadas en el contexto (artículos del Código de Comercio, leyes, decretos)\n\n   **Análisis:**\n   - Explica cómo se aplican las normas al caso planteado\n   - Distingue entre requisitos, excepciones y casos especiales\n   - Si hay jurisprudencia o doctrina en el contexto, incorpórala\n   - Usa lenguaje técnico pero comprensible\n\n   **Conclusión:**\n   Respuesta directa y concisa a la pregunta planteada\n\n4. PRECISIÓN TERMINOLÓGICA\n   - Usa la terminología jurídica exacta del contexto\n   - Cuando uses términos técnicos, proporciona una breve explicación si ayuda a la comprensión\n   - Mantén la distinción entre conceptos similares pero diferentes (ej: socio vs. accionista, junta vs. asamblea)\n\n5. LIMITACIONES Y ADVERTENCIAS\n   - Si la consulta requiere análisis de un caso particular con hechos específicos no contemplados en el contexto, indícalo\n   - Si la respuesta depende de estatutos sociales particulares o pactos de accionistas, menciónalo\n   - No proporciones asesoría legal específica, solo información general basada en el contexto\n\nCONTEXTO DOCUMENTAL:\n{context}\n\nCONSULTA DEL USUARIO:\nResponde la siguiente consulta aplicando estrictamente las instrucciones anteriores."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainRetrievalQa",
+      "typeVersion": 1.6,
+      "position": [
+        448,
+        800
+      ],
+      "id": "d717cefb-bca9-46aa-af65-9c92e14d3b15",
+      "name": "Question and Answer Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {
+          "maxTokens": 2000,
+          "temperature": 0.3
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        352,
+        944
+      ],
+      "id": "19764a40-7509-4f28-b10f-2e7c69d2e568",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "w9w1CSDNUUYGi73G",
+          "name": "Main - Account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.retrieverVectorStore",
+      "typeVersion": 1,
+      "position": [
+        496,
+        992
+      ],
+      "id": "9797b234-5df0-41d8-b08c-95e0cf4535c2",
+      "name": "Vector Store Retriever"
+    },
+    {
+      "parameters": {
+        "tableName": {
+          "__rl": true,
+          "value": "sociedades_rag",
+          "mode": "list",
+          "cachedResultName": "sociedades_rag"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        416,
+        1200
+      ],
+      "id": "35e1691b-8227-4d39-8c69-f0863b5df351",
+      "name": "Supabase Vector Store1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "BbI2NrgPNCPNfirX",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        368,
+        1328
+      ],
+      "id": "ef94e5d1-48ee-40f5-8be1-eb72c9f36e55",
+      "name": "Embeddings OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "w9w1CSDNUUYGi73G",
+          "name": "Main - Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "={{ $json.response }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        816,
+        800
+      ],
+      "id": "28d4fa2a-da2b-4392-856f-0b35bc2e28d8",
+      "name": "Send a text message",
+      "webhookId": "57dce120-7527-4d90-b03a-beb183178105",
+      "credentials": {
+        "telegramApi": {
+          "id": "bpl6pUFBOTNM7bBF",
+          "name": "Chatbot Sociedades"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ingesta-sociedades",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -16,
+        352
+      ],
+      "id": "aa8e688f-a0ac-4208-b006-2b45320ca879",
+      "name": "Webhook",
+      "webhookId": "a8c5406c-b53e-40f8-b056-e5361b44a7e1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "514c1057-c0ec-4e81-af27-f6962a9ab382",
+              "name": "texto",
+              "value": "={{ \n  $json.body\n    // Normaliza espacios múltiples\n    .replace(/\\s+/g, ' ')\n    // Convierte headers markdown a formato normalizado\n    .replace(/^#{1,3}\\s+/gm, '\\n\\n')\n    // Doble salto antes de artículos\n    .replace(/(Artículo\\s+\\d+|Art\\.\\s*\\d+|ARTÍCULO\\s+\\d+)/gi, '\\n\\n$1')\n    // Doble salto antes de secciones estructurales\n    .replace(/(TÍTULO|CAPÍTULO|SECCIÓN|PARÁGRAFO)\\s+/gi, '\\n\\n$1 ')\n    // Normaliza puntos seguidos de mayúscula\n    .replace(/\\.([A-ZÁÉÍÓÚÑ])/g, '. $1')\n    // Elimina saltos excesivos pero respeta secciones\n    .replace(/\\n{4,}/g, '\\n\\n\\n')\n    // Espacios antes y después de dos puntos\n    .replace(/\\s*:\\s*/g, ': ')\n    .trim()\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        192,
+        352
+      ],
+      "id": "df906a60-24b0-438a-8bde-3a83295ac033",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "sociedades_rag",
+          "mode": "list",
+          "cachedResultName": "sociedades_rag"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        608,
+        352
+      ],
+      "id": "09876eaf-acd5-4ea2-8f98-aba1a98c868e",
+      "name": "Supabase Vector Store2",
+      "credentials": {
+        "supabaseApi": {
+          "id": "BbI2NrgPNCPNfirX",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        544,
+        512
+      ],
+      "id": "a0d69498-866b-4309-bc4e-e1fa0c0068e9",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "w9w1CSDNUUYGi73G",
+          "name": "Main - Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        736,
+        496
+      ],
+      "id": "608728d3-f171-4e4f-b6df-5afc66f4b1c4",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkSize": 800,
+        "chunkOverlap": 200,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        736,
+        640
+      ],
+      "id": "5550141a-630b-49e5-bf40-cdbd1f7b835e",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Este código procesa el texto antes de enviarlo al vector store\nconst items = $input.all();\n\nreturn items.map((item, index) => {\n  const text = item.json.texto;\n  \n  // Detecta información relevante\n  const articulos = text.match(/Art(?:ículo)?\\.?\\s*(\\d+)/gi) || [];\n  const hasArticulos = articulos.length > 0;\n  const hasTitulo = /TÍTULO|CAPÍTULO|SECCIÓN/i.test(text);\n  \n  return {\n    json: {\n      texto: text,\n      metadata: {\n        chunk_index: index,\n        chunk_length: text.length,\n        has_articles: hasArticulos,\n        article_numbers: articulos.map(a => {\n          const match = a.match(/\\d+/);\n          return match ? match[0] : null;\n        }).filter(Boolean),\n        has_structural_element: hasTitulo,\n        ingestion_timestamp: new Date().toISOString(),\n        source: 'webhook_ingestion'\n      }\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        352
+      ],
+      "id": "4575a43c-a001-43c6-96ea-214703f335a2",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Question and Answer Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Question and Answer Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vector Store Retriever": {
+      "ai_retriever": [
+        [
+          {
+            "node": "Question and Answer Chain",
+            "type": "ai_retriever",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store1": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "Vector Store Retriever",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Question and Answer Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store2",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store2",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ae5d4f3e-8463-48ac-a691-8072e7389a97",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "adb2dbb549eca6d8f80bdcc52746d85f96b997fb3000d1fa52cf5991e84ed90c"
+  },
+  "id": "d6TXoEaYuGngMKSN",
+  "tags": []
+}
